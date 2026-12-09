@@ -1,0 +1,23 @@
+name: EC2 Self Hosted CI
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Check Project Files
+        run: |
+          ls -la
+          test -f index.html
+          test -f about.html
+          test -f contact.html
+          test -f style.css
+          echo "All four files are available!"
