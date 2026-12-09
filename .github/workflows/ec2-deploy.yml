@@ -1,23 +1,55 @@
-name: EC2 Self Hosted CI
+
+name: Portfolio CI-CD Pipeline
 
 on:
   push:
     branches:
       - main
 
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
 jobs:
-  deploy:
+  CI:
+    name: Continuous Integration
     runs-on: self-hosted
 
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Check Project Files
+      - name: Validate HTML Files
         run: |
-          ls -la
           test -f index.html
           test -f about.html
           test -f contact.html
+          echo "HTML files validation successful"
+
+      - name: Validate CSS File
+        run: |
           test -f style.css
-          echo "All four files are available!"
+          echo "CSS file validation successful"
+
+      - name: CI Completed
+        run: echo "CI Pipeline Successful"
+
+  CD:
+    name: Continuous Deployment
+    needs: CI
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Deploy Website
+        run: |
+          sudo mkdir -p /var/www/html/portfolio
+          sudo cp index.html about.html contact.html style.css /var/www/html/portfolio/
+
+      - name: Deployment Successful
+        run: echo "Website deployed successfully on EC2"
